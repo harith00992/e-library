@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Room Booking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>User Registration</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="register.html">Register User</a>
+        <a href="booking.html">Book Room</a>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="card">
+       <h2>Room Booking</h2>
+
+<form>
+    <input type="date" required>
+    <input type="time" required>
+    <input type="time" required>
+
+    <button type="submit">Add Booking</button>
+    <button type="reset">Clear</button>
+</form>
+
+<h3>Senarai Tempahan</h3>
+<table border="1" width="100%" style="color:white;">
+    <thead>
+        <tr>
+            <th>Tarikh</th>
+            <th>Masa Mula</th>
+            <th>Masa Tamat</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="bookingTable"></tbody>
+</table>
+    </div>
+</div>
+<script>
+let form = document.querySelector("form");
+let table = document.getElementById("bookingTable");
+
+let editIndex = -1;
+
+// LOAD DATA
+function loadBookings() {
+    table.innerHTML = "";
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+    bookings.forEach((b, index) => {
+        let row = `
+        <tr>
+            <td>${b.date}</td>
+            <td>${b.start}</td>
+            <td>${b.end}</td>
+            <td>
+                <button onclick="editBooking(${index})">Edit</button>
+                <button onclick="deleteBooking(${index})">Delete</button>
+            </td>
+        </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+// ADD / UPDATE
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let inputs = form.querySelectorAll("input");
+
+    let booking = {
+        date: inputs[0].value,
+        start: inputs[1].value,
+        end: inputs[2].value
+    };
+
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+    if (editIndex === -1) {
+        bookings.push(booking);
+    } else {
+        bookings[editIndex] = booking;
+        editIndex = -1;
+    }
+
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+    form.reset();
+    loadBookings();
+});
+
+// DELETE
+function deleteBooking(index) {
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    bookings.splice(index, 1);
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+    loadBookings();
+}
+
+// EDIT
+function editBooking(index) {
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    let b = bookings[index];
+
+    let inputs = form.querySelectorAll("input");
+
+    inputs[0].value = b.date;
+    inputs[1].value = b.start;
+    inputs[2].value = b.end;
+
+    editIndex = index;
+}
+
+loadBookings();
+</script>
+</body>
+</html>

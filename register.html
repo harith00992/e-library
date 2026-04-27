@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register User</title>
+  <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+<header>
+    <h1>User Registration</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="register.html">Register User</a>
+        <a href="booking.html">Book Room</a>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>Register User</h2>
+
+        <form>
+            <input type="text" placeholder="Nama" required>
+            <input type="text" placeholder="No Matrik" required>
+            <input type="email" placeholder="Email" required>
+            <input type="text" placeholder="No Telefon" required>
+
+            <button type="submit">Add User</button>
+            <button type="reset">Clear</button>
+        </form>
+<h3>Senarai Pengguna</h3>
+<table border="1" width="100%" style="color:white;">
+    <thead>
+        <tr>
+            <th>Nama</th>
+            <th>No Matrik</th>
+            <th>Email</th>
+            <th>No Telefon</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+</table>
+    </div>
+</div>
+<script>
+let form = document.querySelector("form");
+let table = document.getElementById("userTable");
+
+let editIndex = -1;
+
+// LOAD DATA
+function loadUsers() {
+    table.innerHTML = "";
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    users.forEach((user, index) => {
+        let row = `
+        <tr>
+            <td>${user.nama}</td>
+            <td>${user.matrik}</td>
+            <td>${user.email}</td>
+            <td>${user.phone}</td>
+            <td>
+                <button onclick="editUser(${index})">Edit</button>
+                <button onclick="deleteUser(${index})">Delete</button>
+            </td>
+        </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+// ADD / UPDATE
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let inputs = form.querySelectorAll("input");
+
+    let user = {
+        nama: inputs[0].value,
+        matrik: inputs[1].value,
+        email: inputs[2].value,
+        phone: inputs[3].value
+    };
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (editIndex === -1) {
+        users.push(user); // ADD
+    } else {
+        users[editIndex] = user; // UPDATE
+        editIndex = -1;
+    }
+
+    localStorage.setItem("users", JSON.stringify(users));
+    form.reset();
+    loadUsers();
+});
+
+// DELETE
+function deleteUser(index) {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.splice(index, 1);
+    localStorage.setItem("users", JSON.stringify(users));
+    loadUsers();
+}
+
+// EDIT
+function editUser(index) {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    let user = users[index];
+
+    let inputs = form.querySelectorAll("input");
+
+    inputs[0].value = user.nama;
+    inputs[1].value = user.matrik;
+    inputs[2].value = user.email;
+    inputs[3].value = user.phone;
+
+    editIndex = index;
+}
+
+loadUsers();
+</script>
+</body>
+</html>
